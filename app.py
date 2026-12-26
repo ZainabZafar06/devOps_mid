@@ -5,6 +5,8 @@ from urllib.parse import urlparse
 from flask import Flask, render_template, request
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.environ.get("DATA_DIR", os.path.join(BASE_DIR, "data"))
+PORT = int(os.environ.get("PORT", "5000"))
 
 
 def load_submissions(path):
@@ -20,6 +22,7 @@ def load_submissions(path):
 def save_submission(path, submission):
     items = load_submissions(path)
     items.append(submission)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(items, f, indent=2)
 
@@ -49,7 +52,7 @@ def validate(form):
 
 def create_app(data_file=None):
     app = Flask(__name__)
-    app.config["DATA_FILE"] = data_file or os.path.join(BASE_DIR, "submissions.json")
+    app.config["DATA_FILE"] = data_file or os.path.join(DATA_DIR, "submissions.json")
 
     @app.route("/", methods=["GET", "POST"])
     def index():
@@ -73,4 +76,4 @@ def create_app(data_file=None):
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=PORT)

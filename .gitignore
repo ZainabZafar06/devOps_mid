@@ -5,3 +5,5 @@ junit.xml
 report.json
 submissions.json
 test-report.json
+data/
+reports/
